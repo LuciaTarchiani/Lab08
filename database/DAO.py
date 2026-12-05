@@ -14,7 +14,8 @@ class DAO():
         result = []
 
         cursor = conn.cursor(dictionary=True)
-        query = """ ADD YOUR QUERY """
+        query = """ select *
+                    from Nerc n    """
 
         cursor.execute(query)
 
@@ -32,7 +33,9 @@ class DAO():
         result = []
 
         cursor = conn.cursor(dictionary=True)
-        query = """ ADD YOUR QUERY """
+        query = """ select *
+                    from PowerOutages po 
+                    where nerc_id = %s """
 
         cursor.execute(query, (nerc.id,))
 
