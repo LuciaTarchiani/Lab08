@@ -7,5 +7,9 @@ mdl.loadEvents(n)
 #for e in mdl._listEvents:
     #print(e)
 
-mdl.worstCase(n,3, 100)
+print("=======================")
+eventi, max = mdl.worstCase(n,1, 100)
+print(eventi)
+print(max)
+
 

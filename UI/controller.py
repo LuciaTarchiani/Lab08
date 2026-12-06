@@ -61,7 +61,18 @@ class Controller:
 
         # una volta che abbiamo ricavato i valori dell'utente e
         # che ci siamo assiucrati essere validi possiamo chiaramare la funzione del model
-        self._model.worstCase(self._nerc, self._X, self._Y)
+        sol_migliore, custumers = self._model.worstCase(self._nerc, self._X, self._Y)
+
+        self._view._txtOut.controls.clear()
+        self._view._txtOut.controls.append(
+            ft.Text(f"tot peolpe affected {custumers}")
+        )
+        for e in sol_migliore:
+            self._view._txtOut.controls.append(
+                ft.Text(e)
+            )
+        self._view.update_page()
+
 
 
     def fillDD(self):

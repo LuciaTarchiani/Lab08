@@ -35,7 +35,8 @@ class DAO():
         cursor = conn.cursor(dictionary=True)
         query = """ select *
                     from PowerOutages po 
-                    where nerc_id = %s """
+                    where nerc_id = %s 
+                    order by po.date_event_began """
 
         cursor.execute(query, (nerc.id,))
 

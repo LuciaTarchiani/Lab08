@@ -1,48 +1,59 @@
+import copy
+
 from database.DAO import DAO
 
 
 class Model:
     def __init__(self):
-        self._solBest = []
+        self._Eventimigliori = []
         self._listNerc = None
         self._listEvents = None
         self.loadNerc()
 
 
     def worstCase(self, nerc, maxY, maxH):
+        self._Eventimigliori = []
+        self._maxCustumers = 0
 
         # recuperiamo tutti gli eventi aventi come nerc quello passato dall'utente
         self.loadEvents(nerc)
-        self.ricorsione([], maxY, maxH)
-
-    def ricorsione(self, parziale, maxY, maxH):
-        if self.calcolaOre(parziale) > maxH:
-            finale = parziale[: -1]
-            print(finale)
-            return
-        else:
-            for evento in self._listEvents:
-                if self.aggiuntaPossibile ( parziale,evento, maxY):
-                    parziale.append(evento)
-                    self.ricorsione(parziale, maxY, maxH)
-                    parziale.pop()
+        self.ricorsione([], maxY, maxH,0)
+        return (self._Eventimigliori, self._maxCustumers)
 
 
-    def aggiuntaPossibile(self,parziale, evento, maxY ):
+# voglio creare dei SOTTOINSIEMI degli eventi traovati, quindi andrò a scorrere la lista tenendo in considerazione
+# la posizione dell'ultimo elemento inseritos
 
-        if len(parziale) == 0:
-            return True
+    def ricorsione(self, parziale, maxY, maxH, pos):
+        costumers = self.calcolaCustumers(parziale)
+        if costumers > self._maxCustumers:
+            self._maxCustumers = costumers
+            self._Eventimigliori = copy.deepcopy(parziale)
+            print(parziale,costumers)
 
-        for e in parziale:
-            if e.id == evento.id:
-                return False
+        for i in range(pos, len(self._listEvents)):
+            evento = self._listEvents[i]
 
-        anno_minore = 2015
-        for e in parziale:
-            if e.date_event_began.year < anno_minore:
-                anno_minore = e.date_event_began.year
+            # controlo sugli anni, l'ho faccio qui in modo da poter interrompre il ciclo in questione
+            # se viene sforato il vincolo degli anni sicuramente anche tutti gli eventi che seguono nella lista lo sforeranno
+            if len(parziale) > 0:
+                # controllo sugli anni: la lista di eventi l'ho ordinata quindi
+                # devo verificare solo che l'anno de primo evento inserito in parziale + numMaxAnni < anno dell'evento passato
+                anno_iniziale = parziale[0].date_event_began.year
+                if evento.date_event_began.year > (anno_iniziale + maxY):
+                    break
 
-        if abs(evento.date_event_began.year - anno_minore) > maxY:
+            if self.aggiuntaPossibile (parziale,evento, maxH):
+                parziale.append(evento)
+                self.ricorsione(parziale, maxY, maxH, i+1)
+                parziale.pop()
+
+
+    def aggiuntaPossibile(self,parziale, evento, maxH ):
+        # controllo sulle ore:
+        oreDisutilizzo = self.calcolaOre(parziale)
+        oreDaAggiungere = (evento.date_event_finished - evento.date_event_began).total_seconds()/3600
+        if (oreDisutilizzo + oreDaAggiungere) > maxH:
             return False
 
         return True
@@ -50,11 +61,15 @@ class Model:
     def calcolaOre(self, parziale):
         tot = 0
         for e in parziale:
-            diff = e.date_event_began - e.date_event_finished
+            diff = e.date_event_finished - e.date_event_began
             tot = tot + (diff.total_seconds()/3600)
         return tot
 
-
+    def calcolaCustumers(self, parziale):
+        n = 0
+        for e in parziale:
+            n = n + e.customers_affected
+        return n
 
     def loadEvents(self, nerc):
         self._listEvents = DAO.getAllEvents(nerc)
